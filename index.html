@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Randomizza: the secret ingredient to togetherness</title>
-<meta name="claude:search" content="An information website for Randomizza, a random picker app whose name joins random and pizza. It has a tappable pizza wheel and explains how the app settles choices and quarrels and adds fun, in bold red and yellow.">
+<meta name="description" content="Randomizza is a random picker app built to bring people together. Add your options, spin, and let the slice decide.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&display=swap" rel="stylesheet">
 <style>
@@ -28,7 +28,7 @@ footer{background:var(--red);color:#fff;text-align:center}
 @media(prefers-reduced-motion:reduce){#pizza{transition:none}}
 </style></head><body>
 <section class="hero">
-<div><p class="brand">Randomizza</p><h1>The secret ingredient to togetherness.</h1><p>Make fun feel natural and choices truly random. Add your options, spin, and let the slice decide.</p><a class="btn" href="https://claude.ai/artifact/2ehJS9V6kwHxSqJ4kqi75F" target="_blank" rel="noopener">Try Randomizza</a></div>
+<div><p class="brand">Randomizza</p><h1>The secret ingredient to togetherness.</h1><p>Make fun feel natural and choices truly random. Add your options, spin, and let the slice decide.</p><a class="btn" href="app.html" target="_blank" rel="noopener">Try Randomizza</a></div>
 <div class="stage"><div class="pin"></div><button id="pizza" aria-label="Spin the pizza"></button><output id="out" aria-live="polite">Tap the pizza: what’s the plan tonight?</output></div>
 </section>
 <section class="eq"><h2>Random + pizza = Randomizza</h2><p>Everyone gets a slice, and every slice gets a fair chance.</p></section>
@@ -38,7 +38,7 @@ footer{background:var(--red);color:#fff;text-align:center}
 <div><h3>Stop overthinking</h3><p>Too many choices? Put them on the wheel and take the stress out of deciding.</p></div>
 </div></section>
 <section class="fair"><h2>The fair third friend.</h2><p>No favourites. No side-taking. When two people can’t agree, agree on the options first, then let Randomizza choose.</p></section>
-<footer><h2>What will you spin first?</h2><a class="btn" href="https://claude.ai/artifact/2ehJS9V6kwHxSqJ4kqi75F" target="_blank" rel="noopener">Create a randomz</a></footer>
+<footer><h2>What will you spin first?</h2><a class="btn" href="app.html" target="_blank" rel="noopener">Create a randomz</a></footer>
 <script>
 const p=document.getElementById('pizza'),o=document.getElementById('out'),plans=['Movie night','Game night','Order food','Evening walk','Call a friend','Dance off','Cook together','Story time'];let turn=0,t;
 p.onclick=()=>{const i=Math.floor(Math.random()*8);turn=Math.ceil(turn/360)*360+1440+(360-(i*45+22));p.style.transform='rotate('+turn+'deg)';o.textContent='Spinning…';clearTimeout(t);t=setTimeout(()=>o.textContent=plans[i]+'!',matchMedia('(prefers-reduced-motion:reduce)').matches?0:3000)};
