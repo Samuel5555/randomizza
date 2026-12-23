@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Randomizza</title>
-<meta name="claude:search" content="Randomizza is a random picker wheel prototype. Enter a title and 2 to 8 options, spin the pointer, and save the spin as a vertical video clip. Includes a demo points balance and sponsor logo marquee.">
+<meta name="description" content="Randomizza is a random picker wheel app. Enter a title and 2 to 8 options, spin the pointer, and save the spin as a vertical video clip. Includes sponsor logo marquee.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&display=swap" rel="stylesheet">
 <style>
@@ -16,48 +16,51 @@ input{width:100%;margin-top:8px}button{cursor:pointer}button:disabled{opacity:.5
 .go{background:var(--go);color:var(--on);border:0;width:100%;font-weight:800;margin-top:10px}
 .row{display:flex;gap:8px;margin-top:8px}.row>*{flex:1}.row input{margin:0}.row .x{flex:0 0 46px}
 canvas{width:100%;max-height:70vh;object-fit:contain;margin-top:12px}[hidden]{display:none!important}p{margin:10px 0}
+a.go{display:block;text-align:center;border-radius:12px;padding:12px;text-decoration:none}
 </style></head><body><main>
-<header><h1>Randomizza</h1><button id="bal" aria-label="Buy points"></button></header>
-<section id="shop" hidden><p>Demo only, no money is taken.</p><div class="row"><button data-p="60">60 points<br>₦2,000</button><button data-p="200">200 points<br>₦5,000</button></div></section>
+<header><h1>Randomizza</h1></header>
+
 <section id="setup"><input id="title" maxlength="40" placeholder="Title, e.g. Who pays for lunch?" aria-label="Title"><div id="opts"></div>
-<div class="row"><button id="add">Add option</button></div><button class="go" id="make">Spin my randomz (2 points)</button></section>
+<div class="row"><button id="add">Add option</button></div><button class="go" id="make">Spin my randomz</button></section>
 <canvas id="c" width="720" height="1280" hidden></canvas>
-<section id="after" hidden><div class="row"><button id="again">Repeat (1 point)</button><button id="new">New randomz</button></div><button class="go" id="share" hidden>Share video clip</button></section>
+<section id="after" hidden><div class="row"><button id="again">Repeat</button><button id="new">New randomz</button></div><button class="go" id="share" hidden>Share video clip</button></section>
 <p id="msg" role="status"></p>
 <p><button id="sp">Sponsor Randomizza</button></p>
-<section id="spbox" hidden><p>Weekly sponsorship, above ₦100,000. Preview your logo on the next clip (demo, no payment).</p><input type="file" id="logo" accept="image/*"></section>
-</main><script>
+<section id="spbox" hidden><h2>Be seen on every randomz</h2><p>For one full week, your logo rides on every randomz created and every clip shared. Wide visibility for ₦10,000 only per week. Renew to stay on.</p><a class="go" id="pay" target="_blank" rel="noopener">Pay with Paystack</a><p>After paying, we’ll confirm your payment and contact you for your logo.</p></section>
+<footer style="text-align:center;margin-top:32px;font-size:.9rem">Support: <a href="mailto:staffandbonesgame@gmail.com" style="color:inherit">staffandbonesgame@gmail.com</a></footer>
+</main><script src="sponsors.js"></script>
+<script>
 const $=i=>document.getElementById(i),c=$('c'),g=c.getContext('2d'),cols=['#ff5a7a','#ffd23f','#2ec4b6','#7b5cff','#ff9f1c','#3da9fc','#8ac926','#f15bb5'];
-let pts=60,opts=[],title='',angle=0,logo=null,clip=null,dl=null,busy=false;
-try{const s=localStorage.getItem('rz-pts');if(s!==null)pts=+s}catch(e){}
-function setPts(n){pts=n;$('bal').textContent=n+' points';try{localStorage.setItem('rz-pts',n)}catch(e){}}
-setPts(pts);
+let opts=[],title='',angle=0,clip=null,dl=null,busy=false;
 window.claude&&claude.use('downloads').then(d=>{dl=d});
 function addOpt(){const n=$('opts').children.length;if(n>=8)return;const r=document.createElement('div');r.className='row';r.innerHTML='<input maxlength="24"><button class="x" aria-label="Remove option">✕</button>';r.firstChild.placeholder='Option '+(n+1);r.lastChild.onclick=()=>{if($('opts').children.length>2){r.remove();$('add').disabled=false}};$('opts').append(r);$('add').disabled=n>=7}
 addOpt();addOpt();$('add').onclick=addOpt;
-$('bal').onclick=()=>$('shop').hidden=!$('shop').hidden;
-$('shop').querySelectorAll('button').forEach(b=>b.onclick=()=>{setPts(pts+ +b.dataset.p);$('shop').hidden=true});
 $('sp').onclick=()=>$('spbox').hidden=!$('spbox').hidden;
-$('logo').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{logo=i;$('msg').textContent='Logo added. It will show on your next spin.'};i.src=r.result};r.readAsDataURL(f)};
+const DAY=864e5,live=(window.SPONSORS||[]).filter(x=>{const t=Date.now()-new Date(x.start+'T00:00:00+01:00');return t>=0&&t<7*DAY}).map(x=>{const i=new Image();i.src=x.logo;return{name:x.name,img:i}});
 function text(t,x,y,size,color,max){g.fillStyle=color;g.textAlign='center';g.textBaseline='middle';g.font='800 '+size+"px 'Bricolage Grotesque',sans-serif";g.fillText(t,x,y,max)}
 function draw(p,win){const n=opts.length,s=2*Math.PI/n;g.fillStyle='#1d1145';g.fillRect(0,0,720,1280);
 text('Randomizza',360,90,64,'#ffd23f');text(title,360,200,52,'#fff',660);
+g.save();g.translate(600,0);g.rotate(.12*Math.sin(p*40));g.fillStyle='#fff';g.fillRect(-1,0,2,130);g.fillStyle='#ffd23f';g.fillRect(-95,130,190,36);text('randomizza.com',0,149,23,'#1d1145',175);g.restore();
 opts.forEach((o,i)=>{const a=i*s-Math.PI/2;g.beginPath();g.moveTo(360,610);g.arc(360,610,320,a,a+s);g.fillStyle=cols[i];g.fill();g.strokeStyle='#1d1145';g.lineWidth=5;g.stroke();text(o,360+Math.cos(a+s/2)*205,610+Math.sin(a+s/2)*205,32,'#1d1145',n<3?240:170)});
 g.save();g.translate(360,610);g.rotate(angle);g.fillStyle='#fff';g.strokeStyle='#1d1145';g.beginPath();g.moveTo(0,-305);g.lineTo(30,0);g.lineTo(-30,0);g.closePath();g.fill();g.stroke();g.beginPath();g.arc(0,0,48,0,7);g.fill();g.stroke();g.restore();
 if(win!=null){text('It’s',360,990,36,'#fff');text(opts[win],360,1060,78,cols[win],660)}
-g.fillStyle='#fff';g.fillRect(0,1150,720,130);const x=720-p*1240;text('Sponsored by',x+130,1215,34,'#1d1145');
-if(logo){const w=Math.min(260,90*logo.width/logo.height);g.drawImage(logo,x+260,1170,w,90)}else text('Your logo here',x+400,1215,40,'#5b2be0')}
-function spin(cost){if(busy)return;if(pts<cost){$('shop').hidden=false;$('msg').textContent='You need more points to spin.';return}
-setPts(pts-cost);busy=true;clip=null;$('setup').hidden=true;c.hidden=false;$('after').hidden=true;$('share').hidden=true;$('msg').textContent='';
+g.fillStyle='#fff';g.fillRect(0,1150,720,130);const items=live.map(x=>({...x,w:x.img.naturalWidth?Math.min(260,90*x.img.naturalWidth/x.img.naturalHeight):260}));
+const total=items.length?270+items.reduce((a,x)=>a+x.w+60,0):660;let x=720-p*(720+total);text('Sponsored by',x+110,1215,34,'#1d1145');x+=270;
+if(!items.length)text('Your logo here',x+180,1215,40,'#5b2be0');
+items.forEach(i=>{if(i.img.naturalWidth)g.drawImage(i.img,x,1170,i.w,90);else text(i.name,x+i.w/2,1215,36,'#5b2be0',i.w);x+=i.w+60})}
+function spin(){if(busy)return;busy=true;clip=null;$('setup').hidden=true;c.hidden=false;$('after').hidden=true;$('share').hidden=true;$('msg').textContent='';
 const n=opts.length,u=new Uint32Array(1),lim=4294967296-4294967296%n;do crypto.getRandomValues(u);while(u[0]>=lim);
 const win=u[0]%n,end=(win+.15+Math.random()*.7)*2*Math.PI/n+12*Math.PI;
 let rec=null,chunks=[];try{const type=['video/mp4','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));rec=new MediaRecorder(c.captureStream(30),{mimeType:type});rec.ondataavailable=e=>chunks.push(e.data);rec.onstop=()=>{clip=new File(chunks,'randomizza.'+(type.includes('mp4')?'mp4':'webm'),{type});$('share').hidden=false};rec.start()}catch(e){$('msg').textContent='This browser can’t record video, but you can still spin.'}
 const t0=performance.now();(function frame(t){const el=Math.max(0,t-t0),k=Math.min(el/5000,1);angle=end*(1-Math.pow(1-k,4));draw(Math.min(el/7500,1),k===1?win:null);
 if(el<7500)requestAnimationFrame(frame);else{busy=false;$('after').hidden=false;rec&&rec.stop()}})(t0)}
-$('make').onclick=()=>{title=$('title').value.trim();opts=[...$('opts').querySelectorAll('input')].map(i=>i.value.trim()).filter(Boolean);if(!title||opts.length<2){$('msg').textContent='Add a title and at least 2 options.';return}spin(2)};
-$('again').onclick=()=>spin(1);
+$('make').onclick=()=>{title=$('title').value.trim();opts=[...$('opts').querySelectorAll('input')].map(i=>i.value.trim()).filter(Boolean);if(!title||opts.length<2){$('msg').textContent='Add a title and at least 2 options.';return}spin()};
+$('again').onclick=spin;
 $('new').onclick=()=>{$('setup').hidden=false;c.hidden=true;$('after').hidden=true;$('msg').textContent=''};
 $('share').onclick=async()=>{if(!clip)return;try{if(navigator.canShare&&navigator.canShare({files:[clip]})){await navigator.share({files:[clip]});return}}catch(e){if(e.name==='AbortError')return}
 try{if(dl){await dl.save({filename:clip.name,data:clip});return}}catch(e){}
+if(!window.claude){const a=document.createElement('a');a.href=URL.createObjectURL(clip);a.download=clip.name;a.click();return}
 $('msg').textContent='Saving isn’t available here. Screen-record the spin for now.'};
+const PAYSTACK_LINK='https://paystack.shop/pay/randomizza'; // paste your Paystack Payment Page link here
+$('pay').href=PAYSTACK_LINK;
 </script></body></html>
